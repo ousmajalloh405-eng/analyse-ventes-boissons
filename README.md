@@ -6,13 +6,14 @@ Tableau de bord interactif des ventes de 10 marques de boissons du groupe Coca-C
 
 *Démonstration de la première version, avant les corrections décrites plus bas. [Voir la vidéo](docs/demo.mp4)*
 
-## Origine du projet
+## Mon travail
 
-La mise en page et le jeu de données viennent d'un projet partagé par **[À COMPLÉTER : nom de l'auteur et lien]**.
+**Projet de contrôle et d'amélioration mené par Ousmane Diallo**, à partir d'un dashboard existant :
 
-Ce dépôt y ajoute : le contrôle des calculs, la correction des formules, la conversion du rapport en code versionnable, l'analyse en Python et SQL, et des tests automatiques.
-
-Projet d'apprentissage, sans lien avec The Coca-Cola Company. Données : **[À COMPLÉTER : source, réelles ou fictives]**.
+- contrôle des calculs et correction de cinq erreurs
+- mesures DAX et préparation Power Query réécrites
+- rapport converti en code, pour suivre chaque modification sur GitHub
+- analyse complémentaire en Python et SQL, avec des tests automatiques
 
 ## Fonctionnalités
 
@@ -82,3 +83,7 @@ Power BI, DAX, Power Query (M), Python (pandas), SQL (SQLite), pytest
 ## Auteur
 
 Ousmane Diallo : [LinkedIn](https://www.linkedin.com/in/ousmane-diallo-b8a2b83b9/) | [GitHub](https://github.com/ousmajalloh405-eng)
+
+## Crédits
+
+Mise en page d'origine et jeu de données : **[À COMPLÉTER : nom de l'auteur et lien]**. Données : **[À COMPLÉTER : source, réelles ou fictives]**. Projet d'apprentissage, sans lien avec The Coca-Cola Company.
