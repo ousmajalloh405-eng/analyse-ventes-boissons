@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "analyse-ventes-boissons"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ee30b916-b691-c2f7-78f2-a2eb1401070c"
+  }
+}

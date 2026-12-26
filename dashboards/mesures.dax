@@ -1,0 +1,57 @@
+// Mesures DAX : analyse des ventes de boissons (version corrigée)
+
+// Montant total des ventes.
+Total Sales =
+SUM ( Ventes[Montant de vente] )
+
+// Coût total des ventes.
+Coût total =
+SUM ( Ventes[Cout de vente] )
+
+// Nombre d'unités vendues.
+Quantité vendue =
+SUM ( Ventes[Unités vendues] )
+
+// Marge divisée par les ventes, sur les totaux. Avant : coût / ventes, puis somme des taux.
+Taux de marge =
+DIVIDE ( SUM ( Ventes[Marge] ), SUM ( Ventes[Montant de vente] ) )
+
+// Prix moyen pondéré par les quantités. Avant : somme des prix.
+Prix unitaire moyen =
+DIVIDE ( [Total Sales], [Quantité vendue] )
+
+// Coût moyen pondéré par les quantités. Avant : somme des coûts.
+Coût unitaire moyen =
+DIVIDE ( [Coût total], [Quantité vendue] )
+
+// Chaque trimestre est comparé au trimestre juste avant, y compris le T1 au T4 de l'année d'avant.
+Variation coût / trim. préc. =
+VAR Trimestres = VALUES ( Ventes[Index trimestre] )
+VAR PremierTrimestre = CALCULATE ( MIN ( Ventes[Index trimestre] ), ALL ( Ventes ) )
+VAR Comparables = FILTER ( Trimestres, Ventes[Index trimestre] > PremierTrimestre )
+VAR Precedents = SELECTCOLUMNS ( Comparables, "Index", Ventes[Index trimestre] - 1 )
+VAR Actuel = CALCULATE ( [Coût total], Comparables )
+VAR Avant =
+    CALCULATE (
+        [Coût total],
+        REMOVEFILTERS ( Ventes[Trimestre], Ventes[Année], Ventes[Index trimestre] ),
+        TREATAS ( Precedents, Ventes[Index trimestre] )
+    )
+RETURN
+    IF ( HASONEVALUE ( Ventes[Trimestre] ), DIVIDE ( Actuel - Avant, Avant ) )
+
+// Même calcul, sur les quantités.
+Variation quantité / trim. préc. =
+VAR Trimestres = VALUES ( Ventes[Index trimestre] )
+VAR PremierTrimestre = CALCULATE ( MIN ( Ventes[Index trimestre] ), ALL ( Ventes ) )
+VAR Comparables = FILTER ( Trimestres, Ventes[Index trimestre] > PremierTrimestre )
+VAR Precedents = SELECTCOLUMNS ( Comparables, "Index", Ventes[Index trimestre] - 1 )
+VAR Actuel = CALCULATE ( [Quantité vendue], Comparables )
+VAR Avant =
+    CALCULATE (
+        [Quantité vendue],
+        REMOVEFILTERS ( Ventes[Trimestre], Ventes[Année], Ventes[Index trimestre] ),
+        TREATAS ( Precedents, Ventes[Index trimestre] )
+    )
+RETURN
+    IF ( HASONEVALUE ( Ventes[Trimestre] ), DIVIDE ( Actuel - Avant, Avant ) )

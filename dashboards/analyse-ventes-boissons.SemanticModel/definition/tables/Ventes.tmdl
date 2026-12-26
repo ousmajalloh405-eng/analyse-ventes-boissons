@@ -1,0 +1,213 @@
+table Ventes
+	lineageTag: 1fb32430-9b81-1c2b-cebb-c0cea73e00e4
+
+	/// Montant total des ventes.
+	measure 'Total Sales' = SUM ( Ventes[Montant de vente] )
+		formatString: US$#,0.00
+		lineageTag: 237ebc68-7d83-e6f6-530f-883bd461af93
+
+	/// Coût total des ventes.
+	measure 'Coût total' = SUM ( Ventes[Cout de vente] )
+		formatString: #,0.00
+		lineageTag: 867c3280-7d86-c79d-ce7a-c54f9c6502dd
+
+	/// Nombre d'unités vendues.
+	measure 'Quantité vendue' = SUM ( Ventes[Unités vendues] )
+		formatString: #,0
+		lineageTag: ba261f40-d3c9-0b8f-eb68-5431972da4b0
+
+	/// Marge divisée par les ventes, sur les totaux. Avant : coût / ventes, puis somme des taux.
+	measure 'Taux de marge' = DIVIDE ( SUM ( Ventes[Marge] ), SUM ( Ventes[Montant de vente] ) )
+		formatString: 0.0 %
+		lineageTag: 5bac8a7e-66be-ea60-e409-0a09cb769b31
+
+	/// Prix moyen pondéré par les quantités. Avant : somme des prix.
+	measure 'Prix unitaire moyen' = DIVIDE ( [Total Sales], [Quantité vendue] )
+		formatString: #,0.00
+		lineageTag: 8651c15e-6a51-577f-57a2-246dad323b6e
+
+	/// Coût moyen pondéré par les quantités. Avant : somme des coûts.
+	measure 'Coût unitaire moyen' = DIVIDE ( [Coût total], [Quantité vendue] )
+		formatString: #,0.00
+		lineageTag: 87a31938-0b23-0275-2a7d-71ef40187939
+
+	/// Chaque trimestre est comparé au trimestre juste avant, y compris le T1 au T4 de l'année d'avant.
+	measure 'Variation coût / trim. préc.' =
+			VAR Trimestres = VALUES ( Ventes[Index trimestre] )
+			VAR PremierTrimestre = CALCULATE ( MIN ( Ventes[Index trimestre] ), ALL ( Ventes ) )
+			VAR Comparables = FILTER ( Trimestres, Ventes[Index trimestre] > PremierTrimestre )
+			VAR Precedents = SELECTCOLUMNS ( Comparables, "Index", Ventes[Index trimestre] - 1 )
+			VAR Actuel = CALCULATE ( [Coût total], Comparables )
+			VAR Avant =
+			    CALCULATE (
+			        [Coût total],
+			        REMOVEFILTERS ( Ventes[Trimestre], Ventes[Année], Ventes[Index trimestre] ),
+			        TREATAS ( Precedents, Ventes[Index trimestre] )
+			    )
+			RETURN
+			    IF ( HASONEVALUE ( Ventes[Trimestre] ), DIVIDE ( Actuel - Avant, Avant ) )
+		formatString: +0.00 %;-0.00 %;0.00 %
+		lineageTag: 00d8cf04-d46e-9c39-8730-f9ea07c488b7
+
+	/// Même calcul, sur les quantités.
+	measure 'Variation quantité / trim. préc.' =
+			VAR Trimestres = VALUES ( Ventes[Index trimestre] )
+			VAR PremierTrimestre = CALCULATE ( MIN ( Ventes[Index trimestre] ), ALL ( Ventes ) )
+			VAR Comparables = FILTER ( Trimestres, Ventes[Index trimestre] > PremierTrimestre )
+			VAR Precedents = SELECTCOLUMNS ( Comparables, "Index", Ventes[Index trimestre] - 1 )
+			VAR Actuel = CALCULATE ( [Quantité vendue], Comparables )
+			VAR Avant =
+			    CALCULATE (
+			        [Quantité vendue],
+			        REMOVEFILTERS ( Ventes[Trimestre], Ventes[Année], Ventes[Index trimestre] ),
+			        TREATAS ( Precedents, Ventes[Index trimestre] )
+			    )
+			RETURN
+			    IF ( HASONEVALUE ( Ventes[Trimestre] ), DIVIDE ( Actuel - Avant, Avant ) )
+		formatString: +0.00 %;-0.00 %;0.00 %
+		lineageTag: 94556ad3-ca2d-a143-3093-accbe0d2aef0
+
+	column Pays
+		dataType: string
+		lineageTag: d0758a6d-f11e-5d92-410c-6d215d72a1ff
+		summarizeBy: none
+		sourceColumn: Pays
+
+	column Produit
+		dataType: string
+		lineageTag: 106e6b12-ee1b-964f-a22b-48a67bb5e47d
+		summarizeBy: none
+		sourceColumn: Produit
+
+	column Année
+		dataType: int64
+		formatString: 0
+		lineageTag: c2eac9dd-a9c7-28c5-7d63-127d2da9d96c
+		summarizeBy: none
+		sourceColumn: Année
+
+	column Mois
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d88ea249-6d48-82c2-4b43-64690cd7187e
+		summarizeBy: none
+		sourceColumn: Mois
+
+	column 'Unités vendues'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 392a603c-21e6-b4c8-870f-141137431b5a
+		summarizeBy: sum
+		sourceColumn: Unités vendues
+
+	column 'Prix unitaire (USD)'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 7780d0b3-235d-ccc0-3448-0f713f19e3de
+		summarizeBy: none
+		sourceColumn: Prix unitaire (USD)
+
+	column 'Coût unitaire (USD)'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: dc75bd45-2599-8077-2d82-7b12efff58b8
+		summarizeBy: none
+		sourceColumn: Coût unitaire (USD)
+
+	column 'Canal de vente'
+		dataType: string
+		lineageTag: 162fd44e-ab00-661e-ffda-d13601fffbe4
+		summarizeBy: none
+		sourceColumn: Canal de vente
+
+	column 'URL IMG'
+		dataType: string
+		lineageTag: ce9de40b-fa86-c89d-44d2-da6f9973c749
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: URL IMG
+
+	column 'URL PAYS'
+		dataType: string
+		lineageTag: 0d4951b9-33a6-e706-cf08-2e0e5e0536c6
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: URL PAYS
+
+	column 'mois en lettre'
+		dataType: string
+		lineageTag: b758cd9a-28ca-2148-2544-00cc5fa53e06
+		summarizeBy: none
+		sourceColumn: mois en lettre
+		sortByColumn: Mois
+
+	column 'url canaux'
+		dataType: string
+		isHidden
+		lineageTag: db0ca71f-4d11-670f-6c24-f8ba1dd2b252
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: url canaux
+
+	column 'Mois abrégé'
+		dataType: string
+		lineageTag: 63f7e7a4-5b5b-45ca-7f91-a539255fc933
+		summarizeBy: none
+		sourceColumn: Mois abrégé
+		sortByColumn: Mois
+
+	column Trimestre
+		dataType: string
+		lineageTag: 34fb96b5-a83d-1525-967c-840342981213
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+	column 'Index trimestre'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fb54f579-5a72-a632-3a66-c967d7e84649
+		summarizeBy: none
+		sourceColumn: Index trimestre
+
+	column 'Montant de vente'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 46db04c2-576c-13a4-5f34-eba1f1ac4964
+		summarizeBy: sum
+		sourceColumn: Montant de vente
+
+	column 'Cout de vente'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b6fba7de-e697-10d3-390b-c64d63a756ca
+		summarizeBy: sum
+		sourceColumn: Cout de vente
+
+	column Marge
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 56c89ddb-af9c-843d-23ed-8e514d2af26f
+		summarizeBy: sum
+		sourceColumn: Marge
+
+	partition Ventes = m
+		mode: import
+		source =
+				let
+					Source = Excel.Workbook(File.Contents(DossierProjet & "\data\CocaCola_Ventas_Mundiales.xlsx"), null, true),
+					Feuille = Source{[Item = "Sheet1", Kind = "Sheet"]}[Data],
+					Entetes = Table.PromoteHeaders(Feuille, [PromoteAllScalars = true]),
+					Types = Table.TransformColumnTypes(Entetes, {{"Pays", type text}, {"Produit", type text}, {"Année", Int64.Type}, {"Mois", Int64.Type}, {"Unités vendues", Int64.Type}, {"Prix unitaire (USD)", type number}, {"Coût unitaire (USD)", type number}, {"Canal de vente", type text}, {"URL IMG", type text}, {"URL PAYS", type text}, {"mois en lettre", type text}, {"url canaux", type text}}),
+					PaysFr = [#"Alemania" = "Allemagne", #"Argentina" = "Argentine", #"Australia" = "Australie", #"Brasil" = "Brésil", #"Canadá" = "Canada", #"Chile" = "Chili", #"China" = "Chine", #"Colombia" = "Colombie", #"España" = "Espagne", #"Estados Unidos" = "États-Unis", #"Francia" = "France", #"India" = "Inde", #"Italia" = "Italie", #"Japón" = "Japon", #"México" = "Mexique", #"Nigeria" = "Nigeria", #"Perú" = "Pérou", #"Reino Unido" = "Royaume-Uni", #"Rusia" = "Russie", #"Sudáfrica" = "Afrique du Sud"],
+					CanauxFr = [#"Distribuidor" = "Distributeur", #"Retail" = "Magasins", #"Restaurantes" = "Restaurants", #"Online" = "En ligne"],
+					Traduit = Table.TransformColumns(Types, {{"Pays", each Record.FieldOrDefault(PaysFr, _, _), type text}, {"Canal de vente", each Record.FieldOrDefault(CanauxFr, _, _), type text}}),
+					MoisAbrege = Table.AddColumn(Traduit, "Mois abrégé", each {"Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sept", "Oct", "Nov", "Déc"}{[Mois] - 1}, type text),
+					Trimestre = Table.AddColumn(MoisAbrege, "Trimestre", each "T " & Text.From(Number.RoundUp([Mois] / 3)), type text),
+					Index = Table.AddColumn(Trimestre, "Index trimestre", each [Année] * 4 + Number.RoundUp([Mois] / 3), Int64.Type),
+					Ventes = Table.AddColumn(Index, "Montant de vente", each [Unités vendues] * [#"Prix unitaire (USD)"], type number),
+					Couts = Table.AddColumn(Ventes, "Cout de vente", each [Unités vendues] * [#"Coût unitaire (USD)"], type number),
+					Marges = Table.AddColumn(Couts, "Marge", each [Montant de vente] - [Cout de vente], type number)
+				in
+					Marges

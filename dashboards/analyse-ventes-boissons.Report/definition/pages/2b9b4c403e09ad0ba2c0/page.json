@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "2b9b4c403e09ad0ba2c0",
+  "displayName": "Page 1",
+  "displayOption": "ActualSize",
+  "height": 800,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "ThemeDataColor": {
+                    "ColorId": 0,
+                    "Percent": -0.1
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "19D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "a821e7b541806ba57041",
+      "target": "5b105bd106d4d9820a29",
+      "type": "NoFilter"
+    },
+    {
+      "source": "a821e7b541806ba57041",
+      "target": "5d99da102320642dabca",
+      "type": "NoFilter"
+    },
+    {
+      "source": "a821e7b541806ba57041",
+      "target": "32fda726080a0d88b0e0",
+      "type": "NoFilter"
+    }
+  ]
+}
