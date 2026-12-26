@@ -1,8 +1,10 @@
+<p align="center">
+  <a href="docs/demo.mp4"><img src="images/demo.gif" alt="Vidéo de démonstration du dashboard" width="100%"></a>
+</p>
+
+<p align="center"><sub>Filmé avant la correction des formules : certains chiffres ont changé.</sub></p>
+
 # 🥤 Coca-Cola Sales Analytics – Tableau de bord interactif avec Power BI
-
-[![Démonstration du dashboard](images/demo.gif)](docs/demo.mp4)
-
-▶️ [Voir la vidéo complète](docs/demo.mp4) *(filmée avant la correction des formules : certains chiffres ont changé)*
 
 **Découvrez la puissance de la Data avec Power BI !**
 
