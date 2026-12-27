@@ -1,104 +1,88 @@
-<p align="center">
-  <a href="docs/demo.mp4"><img src="images/demo.gif" alt="Vidéo de démonstration du dashboard" width="100%"></a>
-</p>
+# Beverage Sales Analysis
 
-<p align="center"><sub>Filmé avant la correction des formules : certains chiffres ont changé.</sub></p>
+An audit of a Power BI dashboard covering 10 Coca-Cola group brands, 20 countries and 4 sales channels from 2022 to 2024. I found and fixed five calculation errors, then checked the results in Python and SQL.
 
-# 🥤 Coca-Cola Sales Analytics – Tableau de bord interactif avec Power BI
+[![Dashboard demo](images/demo.gif)](docs/demo.mp4)
 
-**Découvrez la puissance de la Data avec Power BI !**
+*Recorded before the corrections described below, so some figures have changed.*
 
-Plongez dans l'univers de l'analyse commerciale à travers ce tableau de bord interactif consacré aux ventes de produits Coca-Cola.
+## Problem
 
-Ce projet a été conçu pour illustrer comment transformer des données commerciales brutes en informations visuelles, pertinentes et exploitables pour faciliter la prise de décision.
+A dashboard can look right and still mislead. This one showed the least profitable sales as the best ones and hid every sale made at a loss.
 
-Grâce à une interface moderne et intuitive, explorez les performances commerciales selon plusieurs dimensions : produits, périodes, pays et canaux de vente.
+## My work
 
-## 🎯 Objectifs du tableau de bord
+I started from an existing dashboard. My contribution:
 
-Ce dashboard vous permet de :
+- checked the calculations and fixed five errors
+- rewrote the DAX measures and the Power Query preparation
+- converted the report to a text format, so GitHub shows every change
+- added a Python and SQL analysis with automated tests
 
-- Analyser le montant total des ventes.
-- Suivre les coûts de vente et les quantités vendues.
-- Évaluer la marge commerciale et le taux de marge.
-- Comparer les performances entre les différents trimestres.
-- Identifier les périodes de forte et de faible activité.
-- Analyser les ventes par pays et par canal de distribution.
-- Comparer les performances des différentes marques et catégories de produits.
+## Errors found and fixed
 
-## 📊 Fonctionnalités interactives
+| Problem | Effect | Fix |
+|---|---|---|
+| March was assigned to Q2 | Wrong quarterly changes | Quarter computed with `RoundUp(Month / 3)` |
+| 174 sales without profit were removed | $3.9M of sales missing, margin overstated | All sales are kept |
+| Margin rate was computed as cost / sales | The least profitable sales looked best | Margin / sales, on totals |
+| Q1 was compared with Q4 of the same years | Comparison with a future quarter | Continuous quarter index |
+| Unit prices were summed | Meaningless total | Average price weighted by quantity |
 
-### 1. Analyse par trimestre
+| Indicator | Before | After |
+|---|---|---|
+| Total sales | $48.87M | **$52.78M** |
+| Margin / sales | 58.5% | **51.5%** |
+| Sprite cost, Q3 vs Q2 | -52.17% | **-26.53%** |
 
-Naviguez entre les quatre trimestres de l'année (T1, T2, T3 et T4) pour observer l'évolution des performances commerciales.
+## Results
 
-### 2. Analyse par produit
+- **Q3 is the weakest quarter:** $11.74M, 14% less than Q2
+- **Coca-Cola Zero** leads sales with $5.95M
+- **Powerade** has the best margin rate (54.2%), **Fuze Tea** the lowest (43.7%)
+- **Peru** is the most profitable country (61.0%), **Colombia** the least (41.9%)
+- **174 sales without profit** represent a loss of $1.41M
 
-Sélectionnez le produit de votre choix parmi les différentes références :
+## Technologies
 
-- Coca-Cola
-- Coca-Cola Zero
-- Fanta
-- Sprite
-- Powerade
-- Fuze Tea
-- Minute Maid
-- Del Valle
-- Schweppes
-- Smartwater
+Power BI, DAX, Power Query (M), Python (pandas), SQL (SQLite), pytest
 
-Une fonctionnalité visuelle permet également de faire évoluer automatiquement l'image de la canette en fonction du produit sélectionné.
+## Installation and usage
 
-### 3. Suivi des indicateurs clés (KPI)
+```bash
+git clone https://github.com/ousmajalloh405-eng/analyse-ventes-boissons.git
+cd analyse-ventes-boissons
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m src.preparer      # prepare the data and create the SQLite database
+python -m src.analyser      # run the SQL queries
+python -m src.comparer      # compare figures before and after the fixes
+python -m pytest            # run the 6 tests
+```
 
-Retrouvez les principaux indicateurs de performance :
+To open the dashboard, follow the [Power BI guide (in French)](docs/GUIDE_POWER_BI.md).
 
-- Montant total des ventes.
-- Coût total des ventes.
-- Quantité totale vendue.
-- Marge commerciale.
-- Taux de marge.
-- Variation par rapport au trimestre précédent.
+## Project structure
 
-### 4. Évolution mensuelle des performances
+```
+dashboards/   Power BI report (.pbip), DAX measures and Power Query code
+data/         original Excel file
+src/          preparation, analysis and comparison in Python
+sql/          control queries
+tests/        automated tests
+docs/         guide and demo video
+```
 
-Un graphique interactif permet de naviguer entre trois indicateurs :
+## Limitations
 
-- **Coût** : évolution des coûts de vente.
-- **Taux** : évolution du taux de marge.
-- **Revenu** : évolution du montant des ventes.
+- The display and DAX measures of the corrected report still need a final check in Power BI Desktop.
+- The demo shows the version before the corrections.
+- I have not confirmed whether the dataset is real or fictional, so the figures say nothing about the actual company.
 
-### 5. Analyse détaillée des ventes
+## Credits
 
-Un tableau récapitulatif permet d'examiner les données selon plusieurs dimensions :
+The original dashboard layout and the dataset are not mine. The reference to their author will be added here. This is a learning project with no link to The Coca-Cola Company.
 
-- Année et pays.
-- Produit et canal de vente.
-- Mois et quantités vendues.
-- Prix unitaire et coût unitaire.
-- Montant des ventes.
-- Marge et taux de marge.
+## Author
 
-## 🛠️ Technologies et compétences mobilisées
-
-Ce projet met en pratique plusieurs fonctionnalités essentielles de l'écosystème Microsoft Data :
-
-### Power BI
-
-- Création de tableaux de bord interactifs.
-- Conception de visualisations professionnelles.
-- Gestion des filtres et interactions.
-- Navigation dynamique avec les signets.
-
-### Power Query
-
-- Préparation et transformation des données.
-- Création de colonnes personnalisées.
-- Structuration des informations temporelles.
-
-### DAX
-
-- Création de mesures et indicateurs calculés.
-- Calcul du chiffre d'affaires et des coûts.
-- Calcul des marges et taux de marge.
-- Analyse des variations trimestrielles.
+Ousmane Diallo: [LinkedIn](https://www.linkedin.com/in/ousmane-diallo-b8a2b83b9/) | [GitHub](https://github.com/ousmajalloh405-eng)
